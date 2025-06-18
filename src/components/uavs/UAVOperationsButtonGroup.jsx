@@ -21,6 +21,7 @@ import PowerSettingsNew from '@material-ui/icons/PowerSettingsNew';
 import PlayArrow from '@material-ui/icons/PlayArrow';
 import Refresh from '@material-ui/icons/Refresh';
 import WbSunny from '@material-ui/icons/WbSunny';
+import Memory from '@material-ui/icons/Memory';
 
 import { TooltipWithContainerFromContext as Tooltip } from '~/containerContext';
 
@@ -69,6 +70,7 @@ const UAVOperationsButtonGroup = ({
     turnMotorsOff,
     turnMotorsOn,
     wakeUp,
+    eepromShowClean,
   } = bindActionCreators(
     createUAVOperationThunks({
       getTargetedUAVIds(state) {
@@ -295,6 +297,17 @@ const UAVOperationsButtonGroup = ({
           </Tooltip>
         </>
       )}
+
+      {!hideSeparators && <ToolbarDivider orientation='vertical' />}
+      <Tooltip content={t('general.commands.eepromShowClean')}>
+        <IconButton
+          disabled={isSelectionEmpty}
+          size={iconSize}
+          onClick={eepromShowClean}
+        >
+          <Memory fontSize={fontSize} />
+        </IconButton>
+      </Tooltip>
     </>
   );
 };

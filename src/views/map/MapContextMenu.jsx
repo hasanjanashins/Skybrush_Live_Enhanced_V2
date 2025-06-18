@@ -58,6 +58,7 @@ import { updateOutdoorShowSettings } from '~/features/show/actions';
 import { openFlyToTargetDialogWithCoordinate } from '~/features/uav-control/actions';
 import { openUAVDetailsDialog } from '~/features/uavs/details';
 import { getSelectedUAVIds } from '~/features/uavs/selectors';
+import { Memory } from '@material-ui/icons';
 
 /**
  * Context menu that shows the menu items that should appear when the
@@ -215,7 +216,13 @@ class MapContextMenu extends React.Component {
                     </ListItemIcon>
                     {t('general.commands.powerOff')}
                   </MenuItem>,
-                  <Divider key='div4' />
+                  <Divider key='div4' />,
+                  <MenuItem key='eepromShowClean' dense onClick={this._showCleanSelectedUAVs}>
+                    <ListItemIcon>
+                      <Memory />
+                    </ListItemIcon>
+                    {t('general.commands.eepromShowClean')}
+                  </MenuItem>,
                 );
               }
 
@@ -377,6 +384,11 @@ class MapContextMenu extends React.Component {
       </Translation>
     );
   }
+
+  _showCleanSelectedUAVs = (_event, context) => {
+    const { selectedUAVIds } = context;
+    messaging.eepromShowCleanUAVs(selectedUAVIds);
+  };
 
   _addPointToMission = (_event, context) => {
     const { coords } = context;

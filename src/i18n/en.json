@@ -151,6 +151,7 @@
       "stop": "Stop"
     },
     "commands": {
+      "eepromShowClean": "Show Clean",
       "land": "Land",
       "positionHold": "Position hold",
       "powerOff": "Power off",
