@@ -46,6 +46,7 @@ const MESSAGES_WITH_RECEIPTS = {
   'UAV-TAKEOFF': true,
   'UAV-TEST': true,
   'UAV-WAKEUP': true,
+  'UAV-EEPROM': true,
 };
 
 /**

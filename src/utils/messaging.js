@@ -199,6 +199,11 @@ export const wakeUpUAVs = performMassOperation({
   name: 'Resume from low-power mode command',
 });
 
+export const eepromShowCleanUAVs = performMassOperation({
+  type: 'UAV-EEPROM',
+  name: 'Show Clean command',
+});
+
 const moveUAVsLowLevel = performMassOperation({
   type: 'UAV-FLY',
   name: 'Fly to target command',
@@ -273,6 +278,7 @@ const OPERATION_MAP = {
   turnMotorsOff: turnMotorsOffForUAVs,
   turnMotorsOn: turnMotorsOnForUAVs,
   wakeUp: wakeUpUAVs,
+  eepromShowClean: eepromShowCleanUAVs,
 };
 
 /**
