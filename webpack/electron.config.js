@@ -16,7 +16,7 @@ const {
 const htmlWebPackPluginConfiguration = {
   meta: htmlMetaTags,
   template: path.resolve(projectRoot, 'index.html'),
-  title: 'Botlab Live',
+  title: 'Indoor DLS Live',
 };
 
 const optimization = {};
@@ -37,7 +37,7 @@ if (useHotModuleReloading) {
   plugins.push(
     new WebpackShellPluginNext({
       onBuildEnd: {
-        scripts: ['electron launcher.mjs'],
+        scripts: ['npx electron --no-sandbox launcher.mjs'],
         blocking: false,
         dev: true,
         parallel: true,
@@ -45,7 +45,7 @@ if (useHotModuleReloading) {
     }),
 
     // Enable hot reload support in dev mode
-    new ReactRefreshWebpackPlugin()
+    new ReactRefreshWebpackPlugin({ overlay: false })
   );
 
   optimization.runtimeChunk = 'single'; // hot module reloading needs this
@@ -53,7 +53,7 @@ if (useHotModuleReloading) {
 
 module.exports = merge(baseConfig, {
   entry: {
-    app: ['process/browser', './src/index'],
+    app: ['process/browser', './src/globals.js', './src/index'],
   },
   optimization,
   plugins,

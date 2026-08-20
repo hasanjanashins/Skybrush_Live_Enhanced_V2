@@ -114,6 +114,7 @@ export class CommandExecutionTimeout extends Error {
     this.message = `Response to command ${receipt} timed out`;
     this.userMessage = 'Response timed out';
     this.hideStackTrace = true;
+    this.isTimeout = true;
   }
 }
 
@@ -368,15 +369,14 @@ class PendingCommandExecution {
     this._clearTimeoutIfNeeded();
     if (error !== undefined) {
       this._deferred.reject(new Error(error));
-    } else if (result !== undefined) {
-      this._deferred.resolve(result);
-    } else {
+    } else if (result === undefined) {
       this._deferred.reject(
         new Error('Malformed response was provided by the server')
       );
+    } else {
+      this._deferred.resolve(result);
     }
   };
-
   /**
    * Function to call when a status update of the command execution request was
    * received.
@@ -757,10 +757,10 @@ class AsyncOperationManager extends MessageHubRelatedComponent {
   }
 
   _sendSingleResumeRequest(receiptId, value) {
-    if (value !== undefined) {
-      return this.hub._sendResumeRequest([receiptId], { [receiptId]: value });
-    } else {
+    if (value === undefined) {
       return this.hub._sendResumeRequest([receiptId]);
+    } else {
+      return this.hub._sendResumeRequest([receiptId], { [receiptId]: value });
     }
   }
 }
@@ -1089,9 +1089,7 @@ export default class MessageHub {
    * the server via the message hub.
    */
   get execute() {
-    if (!this._executor) {
-      this._executor = new OperationExecutor(this);
-    }
+    this._executor ||= new OperationExecutor(this);
 
     return this._executor;
   }
@@ -1101,9 +1099,7 @@ export default class MessageHub {
    * server via the message hub.
    */
   get query() {
-    if (!this._query) {
-      this._query = new QueryHandler(this);
-    }
+    this._query ||= new QueryHandler(this);
 
     return this._query;
   }
@@ -1426,7 +1422,7 @@ export default class MessageHub {
       const responseWithMaps = { ...response };
 
       for (const key of ['error', 'result', 'receipt']) {
-        if (Object.prototype.hasOwnProperty.call(response.body, key)) {
+        if (Object.hasOwn(response.body, key)) {
           responseWithMaps.body[key] = { [id]: response.body[key] };
         }
       }
@@ -1446,7 +1442,7 @@ export default class MessageHub {
       { onProgress: progressHandler }
     );
 
-    if (Object.prototype.hasOwnProperty.call(parsedResponse, id)) {
+    if (Object.hasOwn(parsedResponse, id)) {
       const responseForSingleId = parsedResponse[id];
       if (responseForSingleId instanceof Error) {
         throw responseForSingleId;
@@ -1514,11 +1510,7 @@ export default class MessageHub {
           response.body.reason || 'unknown'
         }`
       );
-    } else if (response.body.type !== expectedType) {
-      throw new Error(
-        `Response has an unexpected type: ${response.body.type}, expected ${expectedType}`
-      );
-    } else {
+    } else if (response.body.type === expectedType) {
       const { body } = response;
       const { error, result, receipt } = body;
       const results = { ...result };
@@ -1544,6 +1536,10 @@ export default class MessageHub {
       }
 
       return pProps(results);
+    } else {
+      throw new Error(
+        `Response has an unexpected type: ${response.body.type}, expected ${expectedType}`
+      );
     }
   }
 

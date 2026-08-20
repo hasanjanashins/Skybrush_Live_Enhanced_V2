@@ -34,14 +34,14 @@ const plugins = [
 ];
 
 if (useHotModuleReloading) {
-  plugins.push(new ReactRefreshWebpackPlugin());
+  plugins.push(new ReactRefreshWebpackPlugin({ overlay: false }));
 
   optimization.runtimeChunk = 'single'; // hot module reloading needs this
 }
 
 module.exports = merge(baseConfig, {
   entry: {
-    app: './src/index',
+    app: ['./src/globals.js', './src/index'],
   },
   optimization,
   plugins,
